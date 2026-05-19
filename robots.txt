@@ -1,0 +1,10 @@
+# https://shturl.cc/robots.txt
+# Allow all crawlers, point to sitemap
+
+User-agent: *
+Allow: /
+Disallow: /css/
+Disallow: /js/
+Disallow: /images/
+
+Sitemap: https://shturl.cc/sitemap.xml
