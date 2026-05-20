@@ -798,6 +798,18 @@ h4 { font-size: 1.1rem; }
   outline: none;
   border-color: var(--black);
 }
+.form-group input.is-valid,
+.form-group select.is-valid,
+.form-group textarea.is-valid {
+  border-color: #22c55e;
+  background: rgba(34, 197, 94, 0.02);
+}
+.form-group input.is-invalid,
+.form-group select.is-invalid,
+.form-group textarea.is-invalid {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.02);
+}
 .form-group textarea { resize: vertical; min-height: 130px; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .form-error {

@@ -11,8 +11,29 @@
   <meta property="og:description" content="Browse our complete catalog of OEM/ODM makeup brushes, beauty sponges, brush sets, and cosmetic accessories.">
   <meta property="og:url" content="https://shturl.cc/WuG">
   <meta property="og:type" content="website">
+  <meta property="og:image" content="https://shturl.cc/images/product-professional-foundation-brush.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <link rel="dns-prefetch" href="https://api.web3forms.com">
+  <link rel="preconnect" href="https://api.web3forms.com">
   <link rel="stylesheet" href="css/style.css">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>✨</text></svg>">
+  
+  <!-- CollectionPage Schema.org -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "Blanc Beauty Tools Products",
+    "description": "Complete catalog of OEM/ODM makeup brushes, beauty sponges, brush sets, and cosmetic accessories",
+    "url": "https://shturl.cc/WuG",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Blanc Beauty Tools",
+      "url": "https://shturl.cc/"
+    }
+  }
+  </script>
 </head>
 <body>
 
@@ -27,7 +48,7 @@
         <a href="/DR">Contact</a>
         <a href="/DR" class="nav-cta">Get Quote</a>
       </nav>
-      <button class="hamburger" aria-label="Menu">
+      <button class="hamburger" aria-label="Menu" aria-expanded="false">
         <span></span><span></span><span></span>
       </button>
     </div>
@@ -57,12 +78,12 @@
     <div class="container">
 
       <!-- Filter Bar -->
-      <div class="filter-bar">
-        <button class="filter-btn active" data-filter="all">All</button>
-        <button class="filter-btn" data-filter="brushes">Makeup Brushes</button>
-        <button class="filter-btn" data-filter="sponges">Beauty Sponges</button>
-        <button class="filter-btn" data-filter="sets">Brush Sets</button>
-        <button class="filter-btn" data-filter="accessories">Accessories</button>
+      <div class="filter-bar" role="group" aria-label="Filter products by category">
+        <button class="filter-btn active" data-filter="all" aria-pressed="true">All</button>
+        <button class="filter-btn" data-filter="brushes" aria-pressed="false">Makeup Brushes</button>
+        <button class="filter-btn" data-filter="sponges" aria-pressed="false">Beauty Sponges</button>
+        <button class="filter-btn" data-filter="sets" aria-pressed="false">Brush Sets</button>
+        <button class="filter-btn" data-filter="accessories" aria-pressed="false">Accessories</button>
       </div>
 
       <!-- Products Grid -->
@@ -365,7 +386,6 @@
   </footer>
 
   <button class="back-to-top" aria-label="Back to top">↑</button>
-
-  <script src="js/main.js"></script>
+  <script src="js/main.js" defer></script>
 </body>
 </html>

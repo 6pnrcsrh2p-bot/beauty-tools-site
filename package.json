@@ -1,0 +1,24 @@
+{
+  "name": "beauty-tools-site",
+  "version": "1.0.0",
+  "description": "Professional cosmetic brushes manufacturer website",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest"
+  },
+  "keywords": [
+    "cosmetics",
+    "brushes",
+    "beauty",
+    "manufacturer"
+  ],
+  "author": "Blanc Beauty",
+  "license": "MIT",
+  "devDependencies": {
+    "vite": "^5.0.0",
+    "vitest": "^1.0.0"
+  }
+}

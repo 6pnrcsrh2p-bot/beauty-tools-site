@@ -1,6 +1,18 @@
 /* ============================================================
    BLANC BEAUTY TOOLS — Main JavaScript
+   Enhanced with: Throttling, URL State, Form Validation
    ============================================================ */
+
+/* --- Utility: Throttle function --- */
+function throttle(fn, delay) {
+  let timeout;
+  return function(...args) {
+    if (!timeout) {
+      fn(...args);
+      timeout = setTimeout(() => timeout = null, delay);
+    }
+  };
+}
 
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -11,40 +23,81 @@ document.addEventListener('DOMContentLoaded', function () {
   const mobileNavLinks = document.querySelectorAll('.mobile-nav a');
 
   if (hamburger && mobileNav) {
-    hamburger.addEventListener('click', () => mobileNav.classList.add('open'));
-    mobileNavClose && mobileNavClose.addEventListener('click', () => mobileNav.classList.remove('open'));
-    mobileNavLinks.forEach(link => link.addEventListener('click', () => mobileNav.classList.remove('open')));
+    hamburger.addEventListener('click', () => {
+      mobileNav.classList.add('open');
+      hamburger.setAttribute('aria-expanded', 'true');
+    });
+    mobileNavClose && mobileNavClose.addEventListener('click', () => {
+      mobileNav.classList.remove('open');
+      hamburger.setAttribute('aria-expanded', 'false');
+    });
+    mobileNavLinks.forEach(link => link.addEventListener('click', () => {
+      mobileNav.classList.remove('open');
+      hamburger.setAttribute('aria-expanded', 'false');
+    }));
   }
 
-  /* --- Back to Top --- */
+  /* --- Back to Top (Throttled) --- */
   const backToTop = document.querySelector('.back-to-top');
   if (backToTop) {
-    window.addEventListener('scroll', () => {
+    const scrollHandler = throttle(() => {
       backToTop.classList.toggle('visible', window.scrollY > 500);
-    });
+    }, 100);
+    
+    window.addEventListener('scroll', scrollHandler);
     backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
   }
 
-  /* --- Product Filters (products.html) --- */
+  /* --- Product Filters (products.html) with URL State --- */
   const filterBtns = document.querySelectorAll('.filter-btn');
   const productCards = document.querySelectorAll('[data-category]');
 
   if (filterBtns.length && productCards.length) {
+    // Get filter from URL parameter
+    const urlParams = new URLSearchParams(window.location.search);
+    const savedFilter = urlParams.get('category') || 'all';
+    
+    // Restore filter state from URL
+    const savedBtn = document.querySelector(`[data-filter="${savedFilter}"]`);
+    if (savedBtn) {
+      filterBtns.forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      savedBtn.classList.add('active');
+      savedBtn.setAttribute('aria-pressed', 'true');
+      applyFilter(savedFilter);
+    }
+    
+    // Attach filter handlers
     filterBtns.forEach(btn => {
       btn.addEventListener('click', function () {
-        filterBtns.forEach(b => b.classList.remove('active'));
-        this.classList.add('active');
-        const filter = this.dataset.filter;
-
-        productCards.forEach(card => {
-          if (filter === 'all' || card.dataset.category === filter) {
-            card.style.display = '';
-          } else {
-            card.style.display = 'none';
-          }
+        filterBtns.forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-pressed', 'false');
         });
+        this.classList.add('active');
+        this.setAttribute('aria-pressed', 'true');
+        const filter = this.dataset.filter;
+        
+        // Save filter to URL
+        const url = new URL(window.location);
+        url.searchParams.set('category', filter);
+        window.history.replaceState(null, '', url);
+        
+        applyFilter(filter);
       });
     });
+    
+    function applyFilter(filter) {
+      productCards.forEach(card => {
+        if (filter === 'all' || card.dataset.category === filter) {
+          card.style.display = '';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
   }
 
   /* --- Product Gallery (product-detail.html) --- */
@@ -66,12 +119,30 @@ document.addEventListener('DOMContentLoaded', function () {
   const formSuccess = document.querySelector('.form-success');
   const formError = document.querySelector('.form-error');
   const successCloseButtons = document.querySelectorAll('.form-success-close');
+  const formInputs = contactForm ? contactForm.querySelectorAll('input[type="email"], input[required], textarea[required]') : [];
 
   if (contactForm) {
     contactForm.addEventListener('submit', function (e) {
       e.preventDefault();
+      
+      // Validate form on submit
+      if (!validateForm(contactForm)) {
+        showFormError('Please fill in all required fields with valid information.');
+        return;
+      }
+      
       hideFormError();
       submitWeb3Forms(this);
+    });
+    
+    // Real-time validation on input
+    formInputs.forEach(input => {
+      input.addEventListener('change', function() {
+        validateField(this);
+      });
+      input.addEventListener('blur', function() {
+        validateField(this);
+      });
     });
   }
 
@@ -87,14 +158,16 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
-  /* --- Sticky Header Shadow --- */
+  /* --- Sticky Header Shadow (Throttled) --- */
   const header = document.querySelector('.header');
   if (header) {
-    window.addEventListener('scroll', () => {
+    const headerScroll = throttle(() => {
       header.style.boxShadow = window.scrollY > 10
         ? '0 1px 3px rgba(0,0,0,0.06)'
         : 'none';
-    });
+    }, 100);
+    
+    window.addEventListener('scroll', headerScroll);
   }
 
   /* --- Smooth reveal on scroll (simple) --- */
@@ -117,6 +190,46 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 });
+
+/* --- Form Validation Functions --- */
+
+function validateField(field) {
+  const value = field.value.trim();
+  const isValid = validateFieldValue(field, value);
+  
+  field.classList.toggle('is-invalid', !isValid);
+  field.classList.toggle('is-valid', isValid && value.length > 0);
+}
+
+function validateFieldValue(field, value) {
+  if (field.hasAttribute('required') && !value) {
+    return false;
+  }
+  
+  if (field.type === 'email' && value) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(value);
+  }
+  
+  return true;
+}
+
+function validateForm(form) {
+  const inputs = form.querySelectorAll('input[required], textarea[required], select[required]');
+  let isValid = true;
+  
+  inputs.forEach(input => {
+    if (!validateFieldValue(input, input.value.trim())) {
+      isValid = false;
+      input.classList.add('is-invalid');
+    } else {
+      input.classList.remove('is-invalid');
+      input.classList.add('is-valid');
+    }
+  });
+  
+  return isValid;
+}
 
 /* --- Form Submit Helpers --- */
 
